@@ -1,0 +1,42 @@
+name: VOLVE base private native installation test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-install:
+    if: github.ref == 'refs/heads/lab/volve-base-native-20261208'
+    runs-on: windows-latest
+    environment: volve-base-native-20261208
+    timeout-minutes: 10
+    steps:
+      - name: Retrieve encrypted candidate and run native verification
+        shell: pwsh
+        env:
+          VOLVE_TEST_KEY: ${{ secrets.VOLVE_TEST_KEY }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:GITHUB_REPOSITORY -ne 'apdocentepba-hub/volve-updates' -or $env:GITHUB_REF -ne 'refs/heads/lab/volve-base-native-20261208'){throw 'Wrong test environment'}
+          if($env:GITHUB_SHA -notmatch '^[0-9a-f]{40}$'){throw 'Invalid commit'}
+          $dir = Join-Path $env:RUNNER_TEMP 'volve-native-20261208'
+          New-Item -ItemType Directory -Path $dir -ErrorAction Stop | Out-Null
+          $base = 'https://raw.githubusercontent.com/apdocentepba-hub/volve-updates/'+$env:GITHUB_SHA+'/'
+          Invoke-WebRequest -Uri ($base+'candidate.gcm') -OutFile (Join-Path $dir 'candidate.gcm')
+          Invoke-WebRequest -Uri ($base+'native-test.ps1') -OutFile (Join-Path $dir 'native-test.ps1')
+          $key = [Convert]::FromBase64String($env:VOLVE_TEST_KEY)
+          Remove-Item Env:VOLVE_TEST_KEY
+          $raw = [IO.File]::ReadAllBytes((Join-Path $dir 'candidate.gcm'))
+          if($key.Length -ne 32 -or $raw.Length -ne 11039260){throw 'Invalid sealed payload'}
+          $nonce = [byte[]]$raw[0..11]
+          $tag = [byte[]]$raw[($raw.Length-16)..($raw.Length-1)]
+          $cipher = [byte[]]::new($raw.Length-28)
+          [Buffer]::BlockCopy($raw,12,$cipher,0,$cipher.Length)
+          $plain = [byte[]]::new($cipher.Length)
+          $aes = [Security.Cryptography.AesGcm]::new($key,16)
+          try { $aes.Decrypt($nonce,$cipher,$tag,$plain) } finally { $aes.Dispose(); [Array]::Clear($key,0,$key.Length) }
+          $exe = Join-Path $dir 'VOLVE_Setup_BASE_CANDIDATO.exe'
+          [IO.File]::WriteAllBytes($exe,$plain)
+          [Array]::Clear($plain,0,$plain.Length)
+          if((Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash -ne '9745B4B19D071644CD3F7E04C33A8AF39449FC15B9207787C3EF3B90D27D65A9'){throw 'Candidate SHA mismatch'}
+          Write-Host 'PASS exact candidate SHA256'
+          try { & (Join-Path $dir 'native-test.ps1') -Candidate $exe } finally { Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction SilentlyContinue }
