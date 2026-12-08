@@ -382,3 +382,10 @@ La integración futura no debe conectar el driver DNS-aware directamente al adap
 **Directiva sin VM:** los workflows `volve-0287-one-exe-pr.yml` y `volve-0287-activation-order-regression.yml` se cambiaron a `workflow_dispatch` únicamente, conservando su contenido. Los ocho workflows de VM/watchdog ya estaban en modo manual. Verificación actual: los diez workflows de laboratorio o runner Windows identificados conservan sólo activación manual; push/pull_request no disparan esas pruebas. Ningún workflow fue invocado manualmente en esta intervención.
 
 **Aceptación global permanece 50% (5/10 puertas).** El desarrollo se considera implementado en código, pero el driver DNS-aware y la secuencia no están validados en ejecución; faltan además el arranque/reinicio auténtico, registro productivo del watchdog, firma editorial y aceptación de instalación.
+
+## Reanudación 07/12/2026 — cobertura obligatoria de regresión (sin ejecución)
+
+- Reconsultado el run 46155953540: el error de compilación por declaración duplicada de StartOriginal se confirma en el log del job 141012533013. La rama ya tiene la declaración única; no atribuir la corrección previa a esta intervención.
+- Commit 0d79b8dd614d3d87453bddee84f4e9ed9ea838b6: el workflow manual de regresión exige descubrimiento y PASS explícito de diez pruebas DNS-aware existentes (seis de política y cuatro del driver Windows). No se acepta una prueba omitida ni un patrón sin coincidencias. Verificado el contenido persistido del workflow y el manifiesto de overlays.
+- No se ejecutó ningún workflow Windows ni VM, no se instaló, no se modificó main ni se publicó release. La descarga directa del repositorio al sandbox falló por resolución de github.com; no hay compilación nueva acreditada.
+- Aceptación formal sin cambios: 50% (5/10 puertas). Siguiente bloqueo: reconstruir fuente exacta y verificar compilación/test sin violar la restricción del propietario. El instalador sigue NO_INSTALL.
