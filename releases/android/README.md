@@ -8,7 +8,7 @@ App gratuita que bloquea sitios y apps de apuestas. Está en etapa de prueba: to
 
 ## Lista de bloqueo
 
-Los dominios provienen de [HaGeZi DNS Blocklists](https://github.com/hagezi/dns-blocklists) (listas Gambling y Gambling medium), con licencia [GPL-3.0](https://github.com/hagezi/dns-blocklists/blob/main/LICENSE). La app los incluye convertidos a huellas numéricas.
+Los dominios provienen principalmente de [HaGeZi DNS Blocklists](https://github.com/hagezi/dns-blocklists) (listas Gambling y Gambling medium), con licencia [GPL-3.0](https://github.com/hagezi/dns-blocklists/blob/main/LICENSE). Se suman 418 sitios seleccionados de las listas de [StevenBlack](https://github.com/StevenBlack/hosts) y [arkynx](https://github.com/arkynx/blocklists). La app los incluye convertidos a huellas numéricas.
 
 ## Ayuda
 
